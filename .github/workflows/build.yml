@@ -1,0 +1,32 @@
+name: Build ChordForge
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+          - os: macos-latest
+            name: macOS
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Compilar
+        run: cmake --build build --config Release --parallel 4
+      - name: Subir VST3 / AU / Standalone
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChordForge-${{ matrix.name }}
+          path: |
+            build/ChordForge_artefacts/Release/VST3
+            build/ChordForge_artefacts/Release/AU
+            build/ChordForge_artefacts/Release/Standalone
